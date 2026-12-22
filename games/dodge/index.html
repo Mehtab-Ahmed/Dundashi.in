@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dodge | Dundashi</title>
+<meta name="description" content="Steer through the gaps as the blocks fall faster and faster.">
+<meta name="theme-color" content="#1d1a3d">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bar"><a href="../../">All games</a><span id="best"></span></div>
+<div id="score">0</div>
+<div id="panel" role="status"><h1 id="msg">Dodge</h1><p id="hint">Drag, or hold the arrow keys, to steer. Tap or press Space to start</p></div>
+<script>
+const $ = id => document.getElementById(id), c = $('c'), x = c.getContext('2d');
+const W = 400, LANES = 5, LW = W / LANES, BH = 34, GAP = 230, R = 15;   // game units
+const COLORS = ['#ff5a3c', '#ff8a34', '#37c2a5', '#4aa3f0'];
+let best = 0; try { best = +localStorage.getItem('dodge-best') || 0 } catch {}
+let state = 'ready', rows, px, target, score, made, endedAt = 0, H = 700, k = 1, ox = 0;
+const keys = {};
+
+function resize() {
+  const d = devicePixelRatio || 1;
+  c.width = innerWidth * d; c.height = innerHeight * d;
+  k = Math.min(innerWidth / W, innerHeight / 600); H = innerHeight / k; ox = (innerWidth - W * k) / 2;
+  x.setTransform(d * k, 0, 0, d * k, d * ox, 0);
+}
+const clamp = v => Math.max(R, Math.min(W - R, v));
+const toGame = e => clamp((e.clientX - ox) / k);
+const playerY = () => H - 110;
+const speed = () => Math.min(210 + score * 7, 520);
+function addRow(y) {
+  // At least two lanes stay open, so there is always a way through.
+  const lanes = [...Array(LANES).keys()].sort(() => Math.random() - .5);
+  rows.push({ y, lanes: lanes.slice(0, Math.random() < Math.min(.25 + made * .02, .8) ? 3 : 2), color: COLORS[made++ % COLORS.length], passed: false });
+}
+function reset() { rows = []; made = 0; score = 0; px = target = W / 2; $('score').textContent = 0; addRow(-BH) }
+function showBest() { $('best').textContent = 'Best: ' + best }
+function start() {
+  if (state === 'play' || (state === 'over' && performance.now() - endedAt < 500)) return;
+  reset(); state = 'play'; $('panel').hidden = true;
+}
+function over() {
+  const record = score > best;
+  state = 'over'; endedAt = performance.now();
+  if (record) { best = score; try { localStorage.setItem('dodge-best', best) } catch {} showBest() }
+  $('msg').textContent = record ? 'New best!' : 'Crash!';
+  $('hint').textContent = 'Tap or press Space to play again'; $('panel').hidden = false;
+}
+function step(dt) {
+  const dir = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+  if (dir) target = clamp(px + dir * 480 * dt);
+  const max = 1100 * dt; px += Math.max(-max, Math.min(max, target - px));
+  const v = speed() * dt, py = playerY();
+  for (const r of rows) {
+    r.y += v;
+    for (const l of r.lanes) {
+      const dx = px - Math.max(l * LW, Math.min(px, (l + 1) * LW)), dy = py - Math.max(r.y, Math.min(py, r.y + BH));
+      if (dx * dx + dy * dy < (R - 2) ** 2) return over();
+    }
+    if (!r.passed && r.y > py + R) { r.passed = true; $('score').textContent = ++score }
+  }
+  rows = rows.filter(r => r.y < H);
+  const top = Math.min(...rows.map(r => r.y));
+  if (top > GAP - BH) addRow(top - GAP);
+}
+let last = 0;
+function frame(t) {
+  const dt = Math.min((t - last) / 1000, .03); last = t;
+  if (state === 'play') step(dt);
+  x.clearRect(-ox / k, 0, innerWidth / k, H);
+  x.fillStyle = '#28244f'; x.fillRect(0, 0, W, H);
+  for (const r of rows) { x.fillStyle = r.color; for (const l of r.lanes) x.fillRect(l * LW, r.y, LW, BH) }
+  x.fillStyle = '#ffc928'; x.beginPath(); x.arc(px, playerY(), R, 0, 7); x.fill();
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', resize);
+c.addEventListener('pointerdown', e => { start(); target = toGame(e) });
+c.addEventListener('pointermove', e => { if (state === 'play') target = toGame(e) });
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat && e.target.tagName !== 'A') { e.preventDefault(); start() }
+  keys[e.key] = true;
+});
+addEventListener('keyup', e => { keys[e.key] = false });
+addEventListener('blur', () => { keys.ArrowLeft = keys.ArrowRight = false });
+resize(); reset(); rows = []; showBest(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

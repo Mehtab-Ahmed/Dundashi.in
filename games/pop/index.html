@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pop | Dundashi</title>
+<meta name="description" content="Clear groups of matching tiles. Bigger groups score more.">
+<meta name="theme-color" content="#1d1a3d">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../game.css">
+<style>
+html,body{overflow:auto}
+body{--s:min(calc((100vw - 32px)/8),calc((100dvh - 240px)/10),56px);display:flex;flex-direction:column;align-items:center;padding:60px 16px 16px}
+#score{position:static;font-size:3.2rem}
+#msg{margin:6px 0 14px;min-height:1.5em;text-align:center}
+#board{position:relative;width:calc(var(--s)*8);height:calc(var(--s)*10);flex:none;touch-action:manipulation}
+.t{position:absolute;left:0;top:0;width:calc(var(--s) - 4px);height:calc(var(--s) - 4px);margin:2px;padding:0;border:0;border-radius:18%;cursor:pointer;
+  transform:translate(calc(var(--c)*var(--s)),calc(var(--r)*var(--s)));transition:transform .22s ease-in;font-size:calc(var(--s)*.45);line-height:1;color:#1d1a3d}
+.t0{background:#ff6b4e}.t1{background:#ffc928}.t2{background:#37c2a5}.t3{background:#6bb4f5}
+#again{margin-top:16px;padding:12px 24px;border:0;border-radius:10px;background:#ffc928;color:#1d1a3d;font:700 1.05rem "Trebuchet MS",sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.t{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../../">All games</a><span id="best"></span></div>
+<div id="score">0</div>
+<div id="msg" role="status"></div>
+<div id="board"></div>
+<button id="again">New board</button>
+<script>
+const $ = id => document.getElementById(id), COLS = 8, ROWS = 10;
+const NAMES = ['red', 'yellow', 'green', 'blue'], MARKS = ['●', '■', '▲', '◆'];   // shapes help colour-blind players
+let best = 0; try { best = +localStorage.getItem('pop-best') || 0 } catch {}
+let cols, score;                                   // cols[c] is a list of tiles, bottom first
+
+function group(c, r) {
+  const kind = cols[c][r].kind, seen = new Set(), todo = [[c, r]];
+  while (todo.length) {
+    const [a, b] = todo.pop(), t = cols[a]?.[b];
+    if (!t || t.kind !== kind || seen.has(t)) continue;
+    seen.add(t); todo.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+  }
+  return seen;
+}
+const canMove = () => cols.some((col, c) => col.some((t, r) => t.kind === col[r + 1]?.kind || t.kind === cols[c + 1]?.[r]?.kind));
+function layout() {
+  cols.forEach((col, c) => col.forEach((t, r) => {
+    t.c = c; t.r = r; t.el.style.setProperty('--c', c); t.el.style.setProperty('--r', ROWS - 1 - r);
+  }));
+}
+function tap(t) {
+  const g = group(t.c, t.r);
+  if (g.size < 2) { $('msg').textContent = 'That tile has no matching neighbour'; return }
+  const pts = g.size * (g.size - 1);
+  score += pts; $('score').textContent = score; $('msg').textContent = `${g.size} tiles, +${pts}`;
+  g.forEach(o => o.el.remove());
+  cols = cols.map(col => col.filter(o => !g.has(o))).filter(col => col.length);
+  layout();
+  if (!canMove()) end();
+}
+function end() {
+  const left = cols.flat().length, record = score > best;
+  if (record) { best = score; try { localStorage.setItem('pop-best', best) } catch {} showBest() }
+  $('msg').textContent = (left ? `No moves left, ${left} tiles remain.` : 'Board cleared!') + (record ? ' New best!' : '');
+}
+function showBest() { $('best').textContent = 'Best: ' + best }
+function reset() {
+  do cols = Array.from({ length: COLS }, () => Array.from({ length: ROWS }, () => ({ kind: Math.floor(Math.random() * 4) }))); while (!canMove());
+  score = 0; $('score').textContent = 0; $('msg').textContent = 'Tap 2 or more touching tiles that match';
+  $('board').replaceChildren(...cols.flat().map(t => {
+    t.el = document.createElement('button'); t.el.className = 't t' + t.kind;
+    t.el.textContent = MARKS[t.kind]; t.el.setAttribute('aria-label', NAMES[t.kind]);
+    t.el.onclick = () => tap(t); return t.el;
+  }));
+  layout();
+}
+$('again').onclick = reset; reset(); showBest();
+</script>
+</body>
+</html>

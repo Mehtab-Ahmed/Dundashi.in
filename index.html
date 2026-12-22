@@ -3,31 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dundashi: free browser games</title>
-<meta name="description" content="Small free games that run in your browser, on phone or computer.">
+<title>Dundashi | Mobile game development company</title>
+<meta name="description" content="Dundashi is a mobile game development company. We make different types of games, and you can play a few of them right here in your browser.">
 <meta name="theme-color" content="#ffc928">
+<meta property="og:title" content="Dundashi | Mobile game development company">
+<meta property="og:description" content="We make different types of mobile games. Play a few right here in your browser.">
+<meta property="og:url" content="https://dundashi.in/">
+<link rel="canonical" href="https://dundashi.in/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Dundashi</h1>
-  <p>Small games for your browser. Free, with nothing to install.</p>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="36" height="36">Dundashi</a>
+  <nav><a href="#play">Play</a><a href="#about">About</a></nav>
 </header>
 <main>
-  <ul class="games" id="games"></ul>
-  <noscript>These games need JavaScript turned on.</noscript>
+  <section class="wrap hero">
+    <div>
+      <h1>We make mobile games</h1>
+      <p>Dundashi is a mobile game development company. We build different types of games, and you can try a few right here.</p>
+      <a class="button" href="#play">Play a game</a>
+    </div>
+    <div class="phone"><iframe src="games/stack/" title="Stack, a playable game" loading="lazy"></iframe></div>
+  </section>
+  <section class="wrap" id="play">
+    <h2>Play now</h2>
+    <p>Free in your browser, on phone or computer. Nothing to install.</p>
+    <ul class="games" id="games"></ul>
+    <noscript>These games need JavaScript turned on.</noscript>
+  </section>
+  <section class="about" id="about">
+    <div class="wrap">
+      <h2>Different types of games, all made for phones</h2>
+      <dl>
+        <div><dt>Timing</dt><dd>One tap, one chance. Easy to learn and hard to put down.</dd></div>
+        <div><dt>Puzzle</dt><dd>No clock and no rush. Look ahead and plan your next move.</dd></div>
+        <div><dt>Arcade</dt><dd>Quick reflexes, rising speed and one more try.</dd></div>
+      </dl>
+    </div>
+  </section>
 </main>
-<footer>dundashi.in</footer>
+<footer class="wrap">© 2026 Dundashi. Mobile game development.</footer>
 <script src="games.js"></script>
 <script>
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 for (const g of GAMES) {
-  const li = document.createElement('li'), a = document.createElement('a');
-  const img = document.createElement('img'), h = document.createElement('h2'), p = document.createElement('p');
+  const li = document.createElement('li'), a = document.createElement('a'), img = document.createElement('img');
   a.href = `games/${g.folder}/`;
   img.src = `games/${g.folder}/cover.svg`; img.alt = '';
-  h.textContent = g.title; p.textContent = g.about;
-  a.append(img, h, p); li.append(a); document.getElementById('games').append(li);
+  a.append(img, el('h3', g.title), el('p', g.about), el('span', g.type + ' game'));
+  li.append(a); document.getElementById('games').append(li);
 }
 </script>
 </body>
