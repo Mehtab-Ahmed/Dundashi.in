@@ -4,58 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dundashi | Mobile game development company</title>
-<meta name="description" content="Dundashi is a mobile game development company. We make different types of games, and you can play a few of them right here in your browser.">
-<meta name="theme-color" content="#ffc928">
-<meta property="og:title" content="Dundashi | Mobile game development company">
-<meta property="og:description" content="We make different types of mobile games. Play a few right here in your browser.">
+<meta name="description" content="Dundashi makes mobile games. Play a few in your browser now, with more coming soon to Google Play. Email us for more games and ideas.">
+<meta name="theme-color" content="#3d93ff">
+<meta property="og:title" content="Dundashi | We make mobile games">
+<meta property="og:description" content="Play a few of our games in your browser now, with more coming soon to Google Play.">
 <meta property="og:url" content="https://dundashi.in/">
 <link rel="canonical" href="https://dundashi.in/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="ui.css?v=4">
+<link rel="stylesheet" href="style.css?v=4">
+<script src="toons.js?v=4"></script>
 </head>
 <body>
-<header class="wrap top">
-  <a class="brand" href="./"><img src="favicon.svg" alt="" width="36" height="36">Dundashi</a>
-  <nav><a href="#play">Play</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-</header>
-<main>
+<div class="sky">
+  <svg class="clouds slow" aria-hidden="true" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice">
+    <defs>
+      <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#c9ebff"/></linearGradient>
+      <path id="cloud" fill="url(#cl)" d="M-85 42C-107 42-115 28-109 14C-105 4-93 0-83 2C-81-18-63-32-41-28C-31-40-5-44 13-32C25-24 31-14 31-4C53-10 77 2 79 20C81 36 67 42 53 42Z"/>
+    </defs>
+    <use href="#cloud" transform="translate(470 60) scale(.55)"/><use href="#cloud" transform="translate(700 390) scale(.7)"/><use href="#cloud" transform="translate(1130 40) scale(.5)"/>
+  </svg>
+  <svg class="clouds" aria-hidden="true" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice"><use href="#cloud" x="150" y="330"/><use href="#cloud" transform="translate(800 70) scale(.8)"/><use href="#cloud" transform="translate(1330 180) scale(1.15)"/></svg>
+  <svg class="land" aria-hidden="true" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cdbcff"/><stop offset=".7" stop-color="#9c86ff"/></linearGradient>
+      <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7ff2d6"/><stop offset=".7" stop-color="#25b8a6"/></linearGradient>
+      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#66e494"/><stop offset="1" stop-color="#27b062"/></linearGradient>
+      <g id="tree"><path d="M-7 4L-4-46H4L7 4Z" fill="#6b3aa0"/><circle cy="-70" r="38" fill="var(--k)"/><circle cx="-24" cy="-50" r="24" fill="var(--k)"/><circle cx="25" cy="-52" r="22" fill="var(--k)"/><path d="M-46-48A26 26 0 0 0-10-34A30 30 0 0 0 46-46A24 24 0 0 1 14-32A40 40 0 0 1-46-48Z" fill="#231651" opacity=".16"/><circle cx="-13" cy="-84" r="13" fill="#fff" opacity=".4"/></g>
+      <g id="flower"><circle cx="-6" r="5.500" fill="var(--k)"/><circle cx="6" r="5.500" fill="var(--k)"/><circle cy="-6" r="5.500" fill="var(--k)"/><circle cy="6" r="5.500" fill="var(--k)"/><circle r="4.500" fill="#fff"/></g>
+    </defs>
+    <path fill="url(#far)" d="M0 220C60 180 100 96 150 88C200 82 220 170 280 184C330 140 360 56 416 48C476 42 510 150 570 172C620 140 650 104 700 100C752 98 790 160 850 182C910 130 950 50 1010 42C1070 36 1110 140 1170 164C1216 134 1250 92 1300 90C1356 88 1400 150 1440 180V440H0Z"/>
+    <path fill="#fff" opacity=".5" d="M386 74C398 56 408 49 416 48C430 47 443 58 455 76C444 70 438 84 426 76C416 70 404 86 386 74ZM978 68C990 50 1000 43 1010 42C1024 41 1036 52 1048 70C1036 64 1030 78 1018 70C1008 64 996 80 978 68Z"/>
+    <path fill="url(#mid)" d="M0 268C140 188 300 198 440 252C600 312 760 226 900 216C1080 204 1260 256 1440 236V440H0Z"/>
+    <use href="#tree" style="--k:#ff7ab9" transform="translate(120 236) scale(.72)"/><use href="#tree" style="--k:#b27bff" transform="translate(205 216) scale(.95)"/><use href="#tree" style="--k:#ff8478" transform="translate(296 222) scale(.7)"/>
+    <use href="#tree" style="--k:#ff8478" transform="translate(770 244) scale(.66)"/><use href="#tree" style="--k:#ff7ab9" transform="translate(842 228) scale(.86)"/><use href="#tree" style="--k:#b27bff" transform="translate(1290 250) scale(.8)"/><use href="#tree" style="--k:#ff7ab9" transform="translate(1384 246) scale(1)"/>
+    <path fill="#b8fbd0" d="M0 344C200 286 420 296 640 326C860 356 1100 288 1440 314V440H0Z"/>
+    <path fill="url(#near)" d="M0 352C200 294 420 304 640 334C860 364 1100 296 1440 322V440H0Z"/>
+    <use href="#flower" style="--k:#ff7ab9" x="80" y="372"/><use href="#flower" style="--k:#fff" x="190" y="398"/><use href="#flower" style="--k:#b27bff" x="330" y="366"/><use href="#flower" style="--k:#ff8478" x="470" y="404"/><use href="#flower" style="--k:#ff7ab9" x="610" y="378"/><use href="#flower" style="--k:#fff" x="745" y="402"/><use href="#flower" style="--k:#ff7ab9" x="1210" y="396"/><use href="#flower" style="--k:#b27bff" x="1330" y="364"/><use href="#flower" style="--k:#ff8478" x="1405" y="404"/>
+  </svg>
+
+  <header class="wrap top">
+    <a class="brand" href="./"><img src="favicon.svg?v=4" alt="" width="52" height="52"><span class="title">Dundashi</span></a>
+    <nav><a href="#play">Games</a><a href="#soon">Coming soon</a><a href="#contact">Contact</a></nav>
+    <button id="pause" type="button" aria-label="Pause animations" title="Pause animations"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="on" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="off" d="M7 4l13 8-13 8z"/></svg></button>
+  </header>
+
+  <main>
   <section class="wrap hero">
-    <div>
-      <h1><span>We</span> <span>make</span> <span>mobile</span> <span>games</span></h1>
-      <p>Dundashi is a mobile game development company. We build different types of games, and you can try a few right here.</p>
-      <a class="button" href="#play">Play a game</a>
+    <div class="say">
+      <h1 class="title"><span>We</span> <span>make</span> <span>mobile</span> <span>games</span></h1>
+      <p>Dundashi is a mobile game development company. Play a few of our games right here, with more coming soon to Google Play.</p>
+      <div class="buttons"><a class="btn" href="#play">Play a game</a><a class="btn pink" href="#contact">Got a game idea?</a></div>
     </div>
-    <div class="try">
+    <div class="stage">
+      <game-toon class="shi" name="shi"></game-toon>
       <div class="phone"><iframe id="screen" src="games/stack/" title="Stack, a playable game" loading="lazy"></iframe></div>
+      <game-toon class="dun" name="dun"></game-toon>
+      <game-toon class="dash" name="dash"></game-toon>
       <div id="switch" role="group" aria-label="Choose a game for the phone"></div>
     </div>
   </section>
-  <section class="wrap" id="play">
-    <h2>Play now</h2>
-    <div class="row"><p>Free in your browser, on phone or computer. Nothing to install.</p><button id="pause" type="button">Pause animations</button></div>
+</div>
+
+<section id="play">
+  <div class="wrap">
+    <h2 class="title">Play now</h2>
+    <p>Free in your browser, on phone or computer. Nothing to install.</p>
     <ul class="games" id="games"></ul>
     <noscript>These games need JavaScript turned on.</noscript>
+  </div>
+</section>
+
+<div class="cave">
+  <svg class="crystals" aria-hidden="true" viewBox="0 0 220 260"><path fill="#7ff4ff" d="M60 250L40 120L72 60L92 110V250Z"/><path fill="#22b8dc" d="M72 60L92 110V250H76Z"/><path fill="#ff9fd6" d="M96 250L98 160L128 110L150 158V250Z"/><path fill="#e8429a" d="M128 110L150 158V250H130Z"/><path fill="#d3b4ff" d="M0 250L6 184L28 150L48 190V250Z"/><path fill="#8f4bf0" d="M28 150L48 190V250H32Z"/><path fill="#8df7cf" d="M150 250L156 206L174 180L190 208V250Z"/><path fill="#23b58c" d="M174 180L190 208V250H176Z"/></svg>
+  <svg class="crystals right" aria-hidden="true" viewBox="0 0 220 260"><path fill="#ffb0b8" d="M60 250L40 120L72 60L92 110V250Z"/><path fill="#ee4a68" d="M72 60L92 110V250H76Z"/><path fill="#9fd4ff" d="M96 250L98 160L128 110L150 158V250Z"/><path fill="#3286f0" d="M128 110L150 158V250H130Z"/><path fill="#8df7cf" d="M0 250L6 184L28 150L48 190V250Z"/><path fill="#23b58c" d="M28 150L48 190V250H32Z"/><path fill="#d3b4ff" d="M150 250L156 206L174 180L190 208V250Z"/><path fill="#8f4bf0" d="M174 180L190 208V250H176Z"/></svg>
+  <section class="wrap" id="about">
+    <h2 class="title">Different types of games, all made for phones</h2>
+    <ul class="crew">
+      <li style="--c:#ff7146"><game-toon name="dun"></game-toon><h3 class="title">Dun does timing</h3><p>One tap, one chance. Easy to learn and hard to put down.</p></li>
+      <li style="--c:#a45bff"><game-toon name="shi"></game-toon><h3 class="title">Shi does puzzles</h3><p>No clock and no rush. Look ahead and plan your next move.</p></li>
+      <li style="--c:#ff4f9e"><game-toon name="dash"></game-toon><h3 class="title">Dash does arcade</h3><p>Quick reflexes, rising speed and one more try.</p></li>
+    </ul>
   </section>
-  <section class="about" id="about">
+  <section id="soon">
     <div class="wrap">
-      <h2>Different types of games, all made for phones</h2>
-      <dl>
-        <div><dt>Timing</dt><dd>One tap, one chance. Easy to learn and hard to put down.</dd></div>
-        <div><dt>Puzzle</dt><dd>No clock and no rush. Look ahead and plan your next move.</dd></div>
-        <div><dt>Arcade</dt><dd>Quick reflexes, rising speed and one more try.</dd></div>
-      </dl>
-      <p class="hint">Go on, pop a few. <b id="popped"></b></p>
+      <h2 class="title">Coming soon to Google Play</h2>
+      <p>More of our mobile games are on their way to Android phones. Until then, this lot can't wait to meet you. Go on, pop a few.</p>
+      <b id="popped" aria-hidden="true"></b>
     </div>
     <canvas id="pile" aria-hidden="true"></canvas>
   </section>
-  <section class="wrap" id="contact">
-    <h2>Get in touch</h2>
-    <p>Questions, feedback or a game idea? Email us.</p>
-    <a class="mail" href="mailto:contact@dundashi.in">contact@dundashi.in</a>
-  </section>
+</div>
+
+<section id="contact">
+  <div class="wrap">
+    <div>
+      <h2 class="title">Want more games? Got an idea?</h2>
+      <p>Email us to ask about our games, or to talk through an idea for a new one.</p>
+      <a class="btn pink mail" href="mailto:contact@dundashi.in">contact@dundashi.in</a>
+    </div>
+    <div class="bubbles"><i><game-toon name="dash"></game-toon></i><i><game-toon name="shi"></game-toon></i><i><game-toon name="dun"></game-toon></i></div>
+  </div>
+  <svg class="reef" aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice">
+    <path fill="#1d5fc4" d="M0 120C160 70 300 90 460 124C640 160 820 84 1000 96C1180 108 1300 150 1440 112V200H0Z"/>
+    <defs><path id="coral" d="M0 6V-34M0-20C-22-24-32-40-32-62M-31-48C-44-52-50-62-50-76M0-30C20-34 32-48 32-72M31-58C42-60 50-68 50-82M0-34C-6-52-10-66-8-92M-9-74C2-78 10-86 10-100"/><path id="weed" d="M0 6C-16-24 16-44 0-76C-10-98 6-110 2-126"/></defs>
+    <g fill="none" stroke-linecap="round" stroke-width="12"><use href="#coral" stroke="#ff6fb0" transform="translate(150 162)"/><use href="#weed" stroke="#35d9a4" transform="translate(300 170)"/><use href="#weed" stroke="#1fae8b" transform="translate(338 174) scale(.7)"/><use href="#coral" stroke="#ff7d7d" transform="translate(620 182) scale(.72)"/><use href="#weed" stroke="#35d9a4" transform="translate(900 172) scale(-.8 .8)"/><use href="#coral" stroke="#b98bff" transform="translate(1110 158) scale(-1 1)"/><use href="#weed" stroke="#35d9a4" transform="translate(1290 166)"/><use href="#weed" stroke="#1fae8b" transform="translate(1326 170) scale(.65)"/></g>
+    <path fill="#0a3f96" d="M0 168C200 132 380 150 560 172C760 196 960 142 1140 152C1280 160 1360 180 1440 162V200H0Z"/>
+  </svg>
+</section>
 </main>
-<footer class="wrap">© 2026 Dundashi. Mobile game development.</footer>
-<script src="games.js?v=3"></script>
-<script src="home.js?v=3"></script>
+<footer>© 2026 Dundashi. Mobile game development.</footer>
+<script src="games.js?v=4"></script>
+<script src="home.js?v=4"></script>
 </body>
 </html>

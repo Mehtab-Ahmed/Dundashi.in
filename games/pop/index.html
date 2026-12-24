@@ -4,42 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pop | Dundashi</title>
-<meta name="description" content="Clear groups of matching tiles. Bigger groups score more.">
-<meta name="theme-color" content="#1d1a3d">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../game.css">
+<meta name="description" content="Clear groups that match. Bigger groups score more.">
+<meta name="theme-color" content="#a93fe0">
+<link rel="icon" href="../../favicon.svg?v=4" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="../../ui.css?v=4">
+<link rel="stylesheet" href="../game.css?v=4">
+<script src="../../toons.js?v=4"></script>
 <style>
 html,body{overflow:auto}
-body{--s:min(calc((100vw - 32px)/8),calc((100dvh - 240px)/10),56px);display:flex;flex-direction:column;align-items:center;padding:60px 16px 16px}
-#score{position:static;font-size:3.2rem}
-#msg{margin:6px 0 14px;min-height:1.5em;text-align:center}
-#board{position:relative;width:calc(var(--s)*8);height:calc(var(--s)*10);flex:none;touch-action:manipulation}
-.t{position:absolute;left:0;top:0;width:calc(var(--s) - 4px);height:calc(var(--s) - 4px);margin:2px;padding:0;border:0;border-radius:18%;cursor:pointer;
-  transform:translate(calc(var(--c)*var(--s)),calc(var(--r)*var(--s)));transition:transform .22s ease-in;font-size:calc(var(--s)*.45);line-height:1;color:#1d1a3d}
-.t0{background:#ff6b4e}.t1{background:#ffc928}.t2{background:#37c2a5}.t3{background:#6bb4f5}
-#again{margin-top:16px;padding:12px 24px;border:0;border-radius:10px;background:#ffc928;color:#1d1a3d;font:700 1.05rem "Trebuchet MS",sans-serif;cursor:pointer}
+body{--s:min(calc((100vw - 40px)/8),calc((100dvh - 300px)/10),60px);display:flex;flex-direction:column;align-items:center;padding:58px 12px 14px;background:linear-gradient(#ff7cc0,#a93fe0 45%,#5a2bd0) fixed}
+.embed .bar{display:none}
+.embed body{padding-top:12px;--s:min(calc((100vw - 40px)/8),calc((100dvh - 262px)/10))}
+.top{display:flex;justify-content:space-between;align-items:flex-end;width:calc(var(--s)*8 + 16px);height:84px}
+#score{position:static;font-size:3.6rem;padding:0 6px 14px;text-align:left}
+#toon{width:92px;margin:0 10px -13px 0}
+#board{position:relative;z-index:1;flex:none;width:calc(var(--s)*8 + 16px);height:calc(var(--s)*10 + 16px);border:8px solid #33207c;border-radius:22px;background:#2a1868;box-shadow:0 8px 0 #1c0f4d;touch-action:manipulation}
+#msg2{margin:16px 0 10px;min-height:1.4em;text-align:center;line-height:1.3}
+.t{position:absolute;left:0;top:0;width:var(--s);height:var(--s);padding:0;border:0;background:var(--img) center/92% no-repeat;cursor:pointer;transform:translate(calc(var(--c)*var(--s)),calc(var(--r)*var(--s)));transition:transform .28s cubic-bezier(.4,1.35,.5,1)}
+.t:focus-visible{outline-width:3px;outline-offset:-2px;border-radius:12px;z-index:1}
+.near{background-size:104%}
+.bye{pointer-events:none;z-index:2;transition:scale .16s ease-in,opacity .16s ease-in;scale:.2;opacity:0}
+#fx{pointer-events:none;z-index:3}
+#again{font-size:1.2rem}
+#panel{padding-bottom:12vh;background:rgba(35,22,81,.55)}
+#panel .btn{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.t{transition:none}}
 </style>
 </head>
-<body>
+<body style="--bg:#5a2bd0">
 <div class="bar"><a href="../../">All games</a><span id="best"></span></div>
-<div id="score">0</div>
-<div id="msg" role="status"></div>
+<div class="top"><div id="score" class="title">0</div><game-toon id="toon" name="shi"></game-toon></div>
 <div id="board"></div>
-<button id="again">New board</button>
+<div id="msg2" role="status"></div>
+<button id="again" class="btn blue">New board</button>
+<canvas id="fx"></canvas>
+<div id="panel" role="status" hidden><h2 id="msg" class="title long"></h2><p id="hint"></p><button id="go" class="btn">Play again</button></div>
 <script>
-if (self !== top) document.documentElement.classList.add('embed');   // shown inside the home page phone
-const $ = id => document.getElementById(id), COLS = 8, ROWS = 10;
-const NAMES = ['red', 'yellow', 'green', 'blue'], MARKS = ['●', '■', '▲', '◆'];   // shapes help colour-blind players
+if (self !== top) document.documentElement.classList.add('embed');   // shown in the phone on the home page
+const $ = id => document.getElementById(id), COLS = 8, ROWS = 10, KINDS = 4;
+const NAMES = ['red circle', 'blue square', 'green triangle', 'purple star'];   // each kind has its own shape, for colour-blind players
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fx = Toon.sparks(), ctx = $('fx').getContext('2d');
 let best = 0; try { best = +localStorage.getItem('pop-best') || 0 } catch {}
-let cols, score;                                   // cols[c] is a list of tiles, bottom first
+let cols, score, done;                             // cols[c] is a list of tiles, bottom first
+const sheet = $('board').appendChild(document.createElement('style'));
+sheet.textContent = NAMES.map((_, k) => `.k${k}{--img:url("${Toon.url('bit' + k)}")}.k${k}.shut{--img:url("${Toon.url('bit' + k, 'shut')}")}.k${k}.near{--img:url("${Toon.url('bit' + k, 'happy')}")}`).join('');
 
-function group(c, r) {
-  const kind = cols[c][r].kind, seen = new Set(), todo = [[c, r]];
+function group(t) {
+  const seen = new Set(), todo = [[t.c, t.r]];
   while (todo.length) {
-    const [a, b] = todo.pop(), t = cols[a]?.[b];
-    if (!t || t.kind !== kind || seen.has(t)) continue;
-    seen.add(t); todo.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+    const [a, b] = todo.pop(), o = cols[a]?.[b];
+    if (!o || o.kind !== t.kind || seen.has(o)) continue;
+    seen.add(o); todo.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
   }
   return seen;
 }
@@ -49,33 +67,70 @@ function layout() {
     t.c = c; t.r = r; t.el.style.setProperty('--c', c); t.el.style.setProperty('--r', ROWS - 1 - r);
   }));
 }
+function light(t) {
+  document.querySelectorAll('.near').forEach(e => e.classList.remove('near'));
+  const g = t && !done ? group(t) : new Set();
+  if (g.size > 1) g.forEach(o => o.el.classList.add('near'));
+}
+function cheer(mood, high) {
+  $('toon').setAttribute('mood', mood); clearTimeout(cheer.timer); cheer.timer = setTimeout(() => $('toon').removeAttribute('mood'), 700);
+  if (!calm) $('toon').animate([{ transform: 'none' }, { transform: `translateY(-${high}px) scale(.96,1.06)` }, { transform: 'scale(1.06,.92)' }, { transform: 'none' }], 420);
+}
 function tap(t) {
-  const g = group(t.c, t.r);
-  if (g.size < 2) { $('msg').textContent = 'That tile has no matching neighbour'; return }
-  const pts = g.size * (g.size - 1);
-  score += pts; $('score').textContent = score; $('msg').textContent = `${g.size} tiles, +${pts}`;
-  g.forEach(o => o.el.remove());
+  if (done) return;
+  const g = group(t), n = g.size, points = n * (n - 1), at = t.el.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top + at.height / 2;
+  if (n < 2) {
+    $('msg2').textContent = 'That one has no matching neighbour'; cheer('ouch', 4);
+    if (!calm) t.el.animate([0, -5, 5, -3, 0].map(d => ({ translate: d + 'px 0' })), 260);
+    return;
+  }
+  score += points; $('score').textContent = score; $('msg2').textContent = `${n} popped, +${points}`;
+  if (!calm) {
+    let left = 90;
+    for (const o of g) { const b = o.el.getBoundingClientRect(); if (left > 0) fx.burst(b.left + b.width / 2, b.top + b.height / 2, Toon.CANDY[o.kind], 6, 220); left -= 6 }
+    fx.say(n > 11 ? 'Incredible!' : n > 7 ? 'Amazing!' : n > 4 ? 'Great!' : '+' + points, Math.max(90, Math.min(innerWidth - 90, x)), y - 14, n > 4 ? 38 : 30); sparkle();
+  }
+  cheer('happy', 12 + Math.min(n, 12) * 2);
+  g.forEach(o => { o.el.classList.remove('near'); o.el.classList.add('bye'); o.el.tabIndex = -1; setTimeout(() => o.el.remove(), 170) });
   cols = cols.map(col => col.filter(o => !g.has(o))).filter(col => col.length);
   layout();
   if (!canMove()) end();
 }
 function end() {
-  const left = cols.flat().length, record = score > best;
+  const left = cols.flat().length, record = score > best; done = true;
   if (record) { best = score; try { localStorage.setItem('pop-best', best) } catch {} showBest() }
-  $('msg').textContent = (left ? `No moves left, ${left} tiles remain.` : 'Board cleared!') + (record ? ' New best!' : '');
+  $('msg').textContent = record ? 'New best!' : left ? 'No moves left' : 'All clear!';
+  $('hint').textContent = `You scored ${score}` + (left ? `, with ${left} left over` : ' and cleared the board');
+  end.timer = setTimeout(() => { $('panel').hidden = false }, 700);
 }
-function showBest() { $('best').textContent = 'Best: ' + best }
+function showBest() { $('best').textContent = 'Best ' + best }
 function reset() {
-  do cols = Array.from({ length: COLS }, () => Array.from({ length: ROWS }, () => ({ kind: Math.floor(Math.random() * 4) }))); while (!canMove());
-  score = 0; $('score').textContent = 0; $('msg').textContent = 'Tap 2 or more touching tiles that match';
-  $('board').replaceChildren(...cols.flat().map(t => {
-    t.el = document.createElement('button'); t.el.className = 't t' + t.kind;
-    t.el.textContent = MARKS[t.kind]; t.el.setAttribute('aria-label', NAMES[t.kind]);
-    t.el.onclick = () => tap(t); return t.el;
+  clearTimeout(end.timer); done = false; $('panel').hidden = true;
+  do cols = Array.from({ length: COLS }, () => Array.from({ length: ROWS }, () => ({ kind: Math.floor(Math.random() * KINDS) }))); while (!canMove());
+  score = 0; $('score').textContent = 0; $('msg2').textContent = 'Tap groups of 2 or more that match';
+  $('board').replaceChildren(sheet, ...cols.flat().map(t => {
+    t.el = document.createElement('button'); t.el.className = 't k' + t.kind; t.el.setAttribute('aria-label', NAMES[t.kind]);
+    t.el.onclick = () => tap(t); t.el.onpointerenter = e => { if (e.pointerType === 'mouse') light(t) };
+    return t.el;
   }));
   layout();
 }
-$('again').onclick = reset; reset(); showBest();
+let running = false;
+function sparkle() {                               // draws confetti only while there is some
+  if (running) return; running = true;
+  const d = Math.min(devicePixelRatio || 1, 2); $('fx').width = innerWidth * d; $('fx').height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  let last = performance.now();
+  requestAnimationFrame(function frame(t) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight); fx.draw(ctx, Math.max(0, Math.min((t - last) / 1000, .04))); last = t;
+    if (fx.busy) requestAnimationFrame(frame); else running = false;
+  });
+}
+if (!calm) setInterval(() => {                     // someone blinks
+  const all = document.querySelectorAll('.t:not(.bye)'), e = all[Math.floor(Math.random() * all.length)];
+  if (e) { e.classList.add('shut'); setTimeout(() => e.classList.remove('shut'), 150) }
+}, 380);
+$('board').onpointerleave = () => light(null);
+$('again').onclick = $('go').onclick = reset; reset(); showBest();
 </script>
 </body>
 </html>

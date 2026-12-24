@@ -5,89 +5,101 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dodge | Dundashi</title>
 <meta name="description" content="Steer through the gaps as the blocks fall faster and faster.">
-<meta name="theme-color" content="#1d1a3d">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../game.css">
+<meta name="theme-color" content="#1f7bff">
+<link rel="icon" href="../../favicon.svg?v=4" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="../../ui.css?v=4">
+<link rel="stylesheet" href="../game.css?v=4">
+<script src="../../toons.js?v=4"></script>
 </head>
-<body>
+<body style="--bg:#1f7bff">
 <canvas id="c"></canvas>
 <div class="bar"><a href="../../">All games</a><span id="best"></span></div>
-<div id="score">0</div>
-<div id="panel" role="status"><h1 id="msg">Dodge</h1><p id="hint">Drag, or hold the arrow keys, to steer. Tap or press Space to start</p></div>
+<div id="score" class="title" hidden>0</div>
+<div id="panel" role="status">
+  <h1 id="msg" class="title">Dodge</h1>
+  <game-toon id="toon" name="dash" hidden></game-toon>
+  <p id="hint">Drag, or hold the arrow keys, to fly through the gaps</p>
+  <button id="go" class="btn">Play</button>
+</div>
+<script src="../shell.js?v=4"></script>
 <script>
-if (self !== top) document.documentElement.classList.add('embed');   // shown inside the home page phone
-const $ = id => document.getElementById(id), c = $('c'), x = c.getContext('2d');
-const W = 400, LANES = 5, LW = W / LANES, BH = 34, GAP = 230, R = 15;   // game units
-const COLORS = ['#ff5a3c', '#ff8a34', '#37c2a5', '#4aa3f0'];
-let best = 0; try { best = +localStorage.getItem('dodge-best') || 0 } catch {}
-let state = 'ready', rows, px, target, score, made, endedAt = 0, H = 700, k = 1, ox = 0;
-const keys = {};
+const { CANDY, jelly, face, sky, cloud, gem, sprite, sparks } = Toon, W = Game.W;
+const LANES = 5, LW = W / LANES, BH = 40, GAP = 230, R = 15, SIZE = 74;     // game units
+const SKIES = [[0, '#1f7bff', '#7fe3ff'], [18, '#5a3df0', '#ff8ccb'], [40, '#1a1a6e', '#7a45e6'], [70, '#0b0a33', '#2c2a9e']];
+const COLORS = [0, 3, 2, 4].map(i => CANDY[i]);
+const stars = Array.from({ length: 60 }, () => [Math.random() * 1400 - 500, Math.random(), Math.random() * 1.6 + .6]);
+const pics = { open: sprite('dash', SIZE), happy: sprite('dash', SIZE, 'happy'), ouch: sprite('dash', SIZE, 'ouch') };
+const fx = sparks(), keys = {}, limit = (v, a, b) => Math.max(a, Math.min(b, v)), inside = v => limit(v, R, W - R);
+let rows, px, lean = 0, target, made, passed, time = 0, sky0 = 0, trail = [], glad = 0, drop = 0;
 
-function resize() {
-  const d = devicePixelRatio || 1;
-  c.width = innerWidth * d; c.height = innerHeight * d;
-  k = Math.min(innerWidth / W, innerHeight / 600); H = innerHeight / k; ox = (innerWidth - W * k) / 2;
-  x.setTransform(d * k, 0, 0, d * k, d * ox, 0);
-}
-const clamp = v => Math.max(R, Math.min(W - R, v));
-const toGame = e => clamp((e.clientX - ox) / k);
-const playerY = () => H - 110;
-const speed = () => Math.min(210 + score * 7, 520);
+const playerY = () => Game.H - 140;
+const speed = () => Math.min(210 + passed * 7, 520);
 function addRow(y) {
   // At least two lanes stay open, so there is always a way through.
   const lanes = [...Array(LANES).keys()].sort(() => Math.random() - .5);
-  rows.push({ y, lanes: lanes.slice(0, Math.random() < Math.min(.25 + made * .02, .8) ? 3 : 2), color: COLORS[made++ % COLORS.length], passed: false });
+  rows.push({ y, lanes: lanes.slice(0, Math.random() < Math.min(.25 + made * .02, .8) ? 3 : 2), gem: made % 2 ? Math.floor(Math.random() * LANES) : -1, color: COLORS[made++ % COLORS.length], passed: false });
 }
-function reset() { rows = []; made = 0; score = 0; px = target = W / 2; $('score').textContent = 0; addRow(-BH) }
-function showBest() { $('best').textContent = 'Best: ' + best }
-function start() {
-  if (state === 'play' || (state === 'over' && performance.now() - endedAt < 500)) return;
-  reset(); state = 'play'; $('panel').hidden = true;
-}
-function over() {
-  const record = score > best;
-  state = 'over'; endedAt = performance.now();
-  if (record) { best = score; try { localStorage.setItem('dodge-best', best) } catch {} showBest() }
-  $('msg').textContent = record ? 'New best!' : 'Crash!';
-  $('hint').textContent = 'Tap or press Space to play again'; $('panel').hidden = false;
-}
-function step(dt) {
-  const dir = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
-  if (dir) target = clamp(px + dir * 480 * dt);
-  const max = 1100 * dt; px += Math.max(-max, Math.min(max, target - px));
+function reset() { rows = []; made = passed = drop = glad = 0; px = target = W / 2; if (Game.state === 'play') addRow(-BH) }
+
+function update(dt) {
+  const dir = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), from = px;
+  if (dir) target = inside(px + dir * 480 * dt);
+  px += limit(target - px, -1100 * dt, 1100 * dt);
+  if (dt) lean += (limit((px - from) / dt / 900, -.6, .6) - lean) * Math.min(1, dt * 14);
   const v = speed() * dt, py = playerY();
   for (const r of rows) {
     r.y += v;
     for (const l of r.lanes) {
-      const dx = px - Math.max(l * LW, Math.min(px, (l + 1) * LW)), dy = py - Math.max(r.y, Math.min(py, r.y + BH));
-      if (dx * dx + dy * dy < (R - 2) ** 2) return over();
+      const dx = px - limit(px, l * LW, (l + 1) * LW), dy = py - limit(py, r.y, r.y + BH);
+      if (dx * dx + dy * dy < (R - 2) ** 2) { fx.burst(px, py, ['#fff', ...CANDY[4], ...r.color], 26, 380); return Game.over() }
     }
-    if (!r.passed && r.y > py + R) { r.passed = true; $('score').textContent = ++score }
+    if (r.gem >= 0 && Math.hypot(px - (r.gem + .5) * LW, py - gemY(r)) < R + 20) {
+      fx.burst(px, py - 20, ['#fff', '#a9f6ff', '#17b3d6'], 12); fx.say('+1', px, py - 40, 26); r.gem = -1; glad = time + .5; Game.add(1);
+    }
+    if (!r.passed && r.y > py + R) { r.passed = true; passed++; Game.add(1) }
   }
-  rows = rows.filter(r => r.y < H);
+  rows = rows.filter(r => r.y < Game.H + GAP);
   const top = Math.min(...rows.map(r => r.y));
   if (top > GAP - BH) addRow(top - GAP);
 }
-let last = 0;
-function frame(t) {
-  const dt = Math.min((t - last) / 1000, .03); last = t;
-  if (state === 'play') step(dt);
-  x.clearRect(-ox / k, 0, innerWidth / k, H);
-  x.fillStyle = '#28244f'; x.fillRect(0, 0, W, H);
-  for (const r of rows) { x.fillStyle = r.color; for (const l of r.lanes) x.fillRect(l * LW, r.y, LW, BH) }
-  x.fillStyle = '#ffc928'; x.beginPath(); x.arc(px, playerY(), R, 0, 7); x.fill();
-  requestAnimationFrame(frame);
+const gemY = r => r.y - (GAP - BH) / 2;
+
+function draw(ctx, dt) {
+  time += dt;
+  const { H, left, right, state } = Game, v = state === 'play' ? speed() : state === 'ready' ? 120 : 30, py = playerY();
+  sky0 += v * dt;
+  sky(ctx, left, right - left, H, SKIES, passed);
+  ctx.fillStyle = '#fff';
+  for (const [x, y, r] of stars) { ctx.globalAlpha = limit((passed - 14) / 24, 0, .9); ctx.beginPath(); ctx.arc(x, (y * H + sky0 * .05 * r) % H, r, 0, 7); ctx.fill() }
+  ctx.globalAlpha = 1;
+  [[60, 0, .7], [340, .45, .9], [-160, .3, 1.1], [560, .7, 1], [190, .75, .5], [-330, .85, .8], [760, .2, .8]].forEach(([x, y, s]) => cloud(ctx, x, (y * (H + 200) + sky0 * .35 * s) % (H + 200) - 90, s, `rgba(255,255,255,${passed > 30 ? .16 : .5})`));
+  if (left < -4) { ctx.fillStyle = 'rgba(35,22,81,.28)'; ctx.fillRect(left, 0, -left, H); ctx.fillRect(W, 0, right - W, H) }   // walls on wide screens
+
+  for (const r of rows) {
+    for (const l of r.lanes) {
+      const cx = (l + .5) * LW;
+      jelly(ctx, l * LW + 1.5, r.y, LW - 3, BH, r.color);
+      face(ctx, cx, r.y + BH * .52, .9, [limit((px - cx) / 90, -1, 1), limit((py - r.y) / 120, -1, 1)], 'grump');
+    }
+    if (r.gem >= 0) gem(ctx, (r.gem + .5) * LW, gemY(r) + Math.sin(time * 5) * 4, 1.15);
+  }
+  if (state !== 'over' && (time * 40 | 0) !== ((time - dt) * 40 | 0)) trail.push({ x: px, y: py + 24, r: 11, life: 1 });
+  trail = trail.filter(t => (t.life -= dt * 2.4) > 0);
+  for (const t of trail) { t.y += (v * .5 + 90) * dt; ctx.fillStyle = `rgba(255,255,255,${t.life * .55})`; ctx.beginPath(); ctx.arc(t.x, t.y, t.r * t.life + 2, 0, 7); ctx.fill() }
+
+  if (state === 'over') drop += dt;
+  ctx.save(); ctx.translate(px, py - 6 + Math.sin(time * 6) * 2 - drop * 420 + drop * drop * 1300); ctx.rotate(lean + drop * 7);
+  ctx.drawImage(pics[state === 'over' ? 'ouch' : glad > time ? 'happy' : 'open'], -SIZE / 2, -SIZE * .57, SIZE, SIZE * 230 / 220);
+  ctx.restore();
+  fx.draw(ctx, dt);
 }
-addEventListener('resize', resize);
-c.addEventListener('pointerdown', e => { start(); target = toGame(e) });
-c.addEventListener('pointermove', e => { if (state === 'play') target = toGame(e) });
-addEventListener('keydown', e => {
-  if (e.code === 'Space' && !e.repeat && e.target.tagName !== 'A') { e.preventDefault(); start() }
-  keys[e.key] = true;
-});
+addEventListener('keydown', e => { keys[e.key] = true });
 addEventListener('keyup', e => { keys[e.key] = false });
 addEventListener('blur', () => { keys.ArrowLeft = keys.ArrowRight = false });
-resize(); reset(); rows = []; showBest(); requestAnimationFrame(frame);
+Game.run({ id: 'dodge', lost: 'Crash!', reset, move: x => { target = inside(x) }, update, draw });
 </script>
 </body>
 </html>
