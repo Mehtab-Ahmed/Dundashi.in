@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://dundashi.in/">
 <link rel="canonical" href="https://dundashi.in/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="wrap top">
@@ -21,15 +21,18 @@
 <main>
   <section class="wrap hero">
     <div>
-      <h1>We make mobile games</h1>
+      <h1><span>We</span> <span>make</span> <span>mobile</span> <span>games</span></h1>
       <p>Dundashi is a mobile game development company. We build different types of games, and you can try a few right here.</p>
       <a class="button" href="#play">Play a game</a>
     </div>
-    <div class="phone"><iframe src="games/stack/" title="Stack, a playable game" loading="lazy"></iframe></div>
+    <div class="try">
+      <div class="phone"><iframe id="screen" src="games/stack/" title="Stack, a playable game" loading="lazy"></iframe></div>
+      <div id="switch" role="group" aria-label="Choose a game for the phone"></div>
+    </div>
   </section>
   <section class="wrap" id="play">
     <h2>Play now</h2>
-    <p>Free in your browser, on phone or computer. Nothing to install.</p>
+    <div class="row"><p>Free in your browser, on phone or computer. Nothing to install.</p><button id="pause" type="button">Pause animations</button></div>
     <ul class="games" id="games"></ul>
     <noscript>These games need JavaScript turned on.</noscript>
   </section>
@@ -41,7 +44,9 @@
         <div><dt>Puzzle</dt><dd>No clock and no rush. Look ahead and plan your next move.</dd></div>
         <div><dt>Arcade</dt><dd>Quick reflexes, rising speed and one more try.</dd></div>
       </dl>
+      <p class="hint">Go on, pop a few. <b id="popped"></b></p>
     </div>
+    <canvas id="pile" aria-hidden="true"></canvas>
   </section>
   <section class="wrap" id="contact">
     <h2>Get in touch</h2>
@@ -50,16 +55,7 @@
   </section>
 </main>
 <footer class="wrap">© 2026 Dundashi. Mobile game development.</footer>
-<script src="games.js"></script>
-<script>
-const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
-for (const g of GAMES) {
-  const li = document.createElement('li'), a = document.createElement('a'), img = document.createElement('img');
-  a.href = `games/${g.folder}/`;
-  img.src = `games/${g.folder}/cover.svg`; img.alt = '';
-  a.append(img, el('h3', g.title), el('p', g.about), el('span', g.type + ' game'));
-  li.append(a); document.getElementById('games').append(li);
-}
-</script>
+<script src="games.js?v=3"></script>
+<script src="home.js?v=3"></script>
 </body>
 </html>

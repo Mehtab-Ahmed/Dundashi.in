@@ -15,6 +15,7 @@
 <div id="score">0</div>
 <div id="panel" role="status"><h1 id="msg">Dodge</h1><p id="hint">Drag, or hold the arrow keys, to steer. Tap or press Space to start</p></div>
 <script>
+if (self !== top) document.documentElement.classList.add('embed');   // shown inside the home page phone
 const $ = id => document.getElementById(id), c = $('c'), x = c.getContext('2d');
 const W = 400, LANES = 5, LW = W / LANES, BH = 34, GAP = 230, R = 15;   // game units
 const COLORS = ['#ff5a3c', '#ff8a34', '#37c2a5', '#4aa3f0'];

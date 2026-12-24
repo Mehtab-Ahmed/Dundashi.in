@@ -28,6 +28,7 @@ body{--s:min(calc((100vw - 32px)/8),calc((100dvh - 240px)/10),56px);display:flex
 <div id="board"></div>
 <button id="again">New board</button>
 <script>
+if (self !== top) document.documentElement.classList.add('embed');   // shown inside the home page phone
 const $ = id => document.getElementById(id), COLS = 8, ROWS = 10;
 const NAMES = ['red', 'yellow', 'green', 'blue'], MARKS = ['●', '■', '▲', '◆'];   // shapes help colour-blind players
 let best = 0; try { best = +localStorage.getItem('pop-best') || 0 } catch {}
